@@ -1,0 +1,6 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/dev/null
+    - composer install --no-dev --optimize-autoloader
+    - php artisan optimize:clear
