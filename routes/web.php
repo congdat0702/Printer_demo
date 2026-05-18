@@ -5,6 +5,7 @@ use App\Http\Controllers\SenderController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\RecipientController;
 use App\Http\Controllers\PrintHistoryController;
+use App\Http\Controllers\WarehouseProductController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -28,6 +29,10 @@ Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+Route::get('/warehouse', function () {
+    return Inertia::render('Warehouse');
+})->middleware(['auth', 'verified'])->name('warehouse');
+
 Route::get('/print-history', [PrintHistoryController::class, 'index'])
     ->middleware(['auth', 'verified', 'admin'])->name('print-history');
 
@@ -48,6 +53,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/senders', [SenderController::class, 'store']);
     Route::put('/senders/{id}', [SenderController::class, 'update']);
     Route::delete('/senders/{id}', [SenderController::class, 'destroy']);
+
+    // Warehouse API
+    Route::get('/warehouse/categories', [WarehouseProductController::class, 'categories']);
+    Route::post('/warehouse/categories', [WarehouseProductController::class, 'storeCategory']);
+    Route::get('/warehouse/products', [WarehouseProductController::class, 'index']);
+    Route::post('/warehouse/products', [WarehouseProductController::class, 'store']);
+
+    Route::put('/warehouse/products/{id}', [WarehouseProductController::class, 'update']);
+    Route::delete('/warehouse/products/{id}', [WarehouseProductController::class, 'destroy']);
 });
 
     Route::get('/contacts', [RecipientController::class, 'index'])->name('contacts.index');

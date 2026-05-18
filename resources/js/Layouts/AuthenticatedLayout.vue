@@ -135,6 +135,9 @@ const cancelSaveGhn = () => {
                                 <NavLink :href="route('print-history')" :active="route().current('print-history')">
                                     Print History
                                 </NavLink>
+                                <NavLink :href="route('warehouse')" :active="route().current('warehouse')">
+                                    Kho Hàng
+                                </NavLink>
                                 <!-- <NavLink :href="route('manage')" :active="route().current('manage')">
                                     Manage Users
                                 </NavLink> -->
@@ -230,6 +233,12 @@ const cancelSaveGhn = () => {
                     <div class="pt-2 pb-3 space-y-1">
                         <ResponsiveNavLink :href="route('dashboard')" :active="route().current('dashboard')">
                             Dashboard
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('print-history')" :active="route().current('print-history')">
+                            Print History
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('warehouse')" :active="route().current('warehouse')">
+                            Kho Hàng
                         </ResponsiveNavLink>
                     </div>
 

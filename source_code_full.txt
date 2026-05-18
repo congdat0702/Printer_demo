@@ -1,0 +1,31 @@
+﻿1. Stack Công nghệ (Tech Stack)
+Backend: Laravel (sử dụng PHP 8.1+).
+Frontend: Vue.js 3 kết hợp với Inertia.js (giúp xây dựng SPA - Single Page Application mà không cần phải viết API riêng rẽ theo kiểu truyền thống) và Tailwind CSS để thiết kế giao diện.
+Database: MySQL / MariaDB.
+Môi trường & Triển khai: Dự án có hỗ trợ Docker (thông qua Dockerfile và docker-compose.yml), dùng Vite để build assets frontend.
+2. Kiến trúc Ứng dụng (Architecture)
+Mô hình: Ứng dụng tuân thủ mô hình MVC tiêu chuẩn của Laravel, kết hợp với các component Vue.js ở phần View (resources/js/Pages).
+Cơ chế Routing: Sử dụng Inertia render trực tiếp các component Vue từ web.php route.
+Phân quyền (Middleware): Có phân tách quyền rõ ràng với các middleware như auth, verified và admin. Chỉ có Admin mới được truy cập vào trang Quản lý (/manage) hoặc xoá lịch sử in ấn.
+3. Các Tính năng Cốt lõi (Core Features)
+Dự án là một hệ thống nội bộ bao gồm quản lý kho hàng và hỗ trợ in ấn tem nhãn/đơn hàng, với 4 nhóm tính năng chính:
+
+A. Hệ thống In ấn và Giao nhận (Print & Shipping)
+
+Dashboard (/dashboard): Bảng điều khiển chính, nơi người dùng có thể thao tác chọn thông tin để in ấn.
+Quản lý Người gửi & Người nhận (Senders / Recipients): Cho phép thêm, sửa, xóa thông tin liên hệ của người gửi và người nhận hàng (Contacts).
+Lịch sử In ấn (Print History): Lưu trữ lại toàn bộ lịch sử các lần in tem/nhãn. Admin có quyền xem toàn bộ và quản lý/xóa các bản ghi này.
+B. Quản lý Kho hàng (Warehouse Inventory)
+
+Trang Kho hàng (/warehouse): Cung cấp giao diện trực quan để xem và quản lý vị trí, số lượng sản phẩm trong kho. Dựa vào các file Vue có dung lượng lớn, có khả năng trang này chứa chức năng bản đồ 2D hoặc điều hướng vị trí kho.
+Sản phẩm & Danh mục (Products & Categories): Hỗ trợ đầy đủ API (CRUD) để quản lý danh sách sản phẩm nằm trong kho và phân loại chúng theo danh mục.
+C. Quản lý Thư viện Đa phương tiện (Media Library)
+
+Media Gallery (/media): Một thư viện ảnh dùng chung cho toàn hệ thống. Cho phép tải lên, lưu trữ và xóa hình ảnh trực quan.
+Tích hợp: Thư viện này được liên kết trực tiếp với tính năng Kho hàng để đính kèm hình ảnh mô tả cho các sản phẩm trong kho.
+D. Quản trị viên & Người dùng (Admin & Profile)
+
+Manage (/manage): Trang quản trị dành riêng cho Admin để xem xét hệ thống hoặc tạo mới người dùng (/users).
+Profile (/profile): Quản lý thông tin cá nhân của các tài khoản đăng nhập.
+Tổng kết
+Printer_demo là một ứng dụng quản trị hoàn chỉnh (Dashboard) nhắm tới việc hợp nhất luồng công việc của một kho hàng: từ việc định vị, quản lý sản phẩm, hình ảnh minh hoạ cho đến bước đóng gói, tạo thông tin giao nhận và in ấn tem nhãn. Cấu trúc code được thiết kế hiện đại, nguyên khối gọn gàng với Inertia, rất thuận tiện để mở rộng về sau.
