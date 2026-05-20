@@ -9,7 +9,17 @@ class WarehouseProduct extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'category_id', 'zone', 'shelf', 'compartment', 'images', 'location_images'];
+    protected $connection = 'tenant';
+
+    protected $fillable = [
+        'name',
+        'category_id',
+        'zone',
+        'shelf',
+        'compartment',
+        'images',
+        'location_images'
+    ];
 
     protected $casts = [
         'images' => 'array',

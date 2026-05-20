@@ -11,6 +11,8 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
+    protected $connection = 'mysql';
+
     const ROLE_USER = 'user';
     const ROLE_ADMIN = 'admin';
 
@@ -19,7 +21,13 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'current_warehouse_id',
     ];
+
+    public function currentWarehouse()
+    {
+        return $this->belongsTo(Warehouse::class, 'current_warehouse_id');
+    }
 
     protected $hidden = [
         'password',

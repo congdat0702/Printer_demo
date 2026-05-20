@@ -1,0 +1,22 @@
+# Fixbug Log
+
+- Nguyên nhân: Quy tắc xác thực cho trường `locations` yêu cầu một chuỗi (`'nullable|string'`). Giao diện người dùng gửi một mảng JSON (ví dụ: `[{id:1}, {id:2}]`). Laravel đã từ chối yêu cầu, trả về lỗi 422.
+
+**Khắc phục**:
+
+- Cập nhật quy tắc xác thực trong `WarehouseProductController::store` và `WarehouseProductController::update`:
+
+```php
+// đã thay đổi dòng xác thực
+
+'locations' => 'nullable', // chấp nhận bất kỳ tải trọng JSON nào
+```
+
+- Áp dụng thay đổi tương tự trong cả hai phương thức `store` và `update`.
+
+**Kết quả**: Yêu cầu hiện đã vượt qua quá trình xác thực và sản phẩm có thể được lưu đúng cách.
+
+---
+
+- Ngày: 2026-05-20 10:27:14
+- Mô tả: Thêm hiển thị lỗi chi tiết khi lưu sản phẩm; cập nhật catch block để alert chi tiết lỗi validation; ghi log lỗi vào `fixbug.txt`.

@@ -9,7 +9,12 @@ class WarehouseCategory extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'parent_id'];
+    protected $connection = 'tenant';
+
+    protected $fillable = [
+        'name',
+        'parent_id',
+    ];
 
     public function parent()
     {
@@ -24,5 +29,10 @@ class WarehouseCategory extends Model
     public function products()
     {
         return $this->hasMany(WarehouseProduct::class, 'category_id');
+    }
+
+    public function warehouse()
+    {
+        return $this->belongsTo(Warehouse::class);
     }
 }

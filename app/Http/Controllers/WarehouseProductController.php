@@ -12,7 +12,7 @@ class WarehouseProductController extends Controller
     /**
      * Lấy tất cả danh mục (cha kèm con)
      */
-    public function categories()
+    public function categories(Request $request)
     {
         $categories = WarehouseCategory::whereNull('parent_id')
             ->with('children')
@@ -29,7 +29,7 @@ class WarehouseProductController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'parent_ids' => 'nullable|array',
-            'parent_ids.*' => 'exists:warehouse_categories,id',
+            'parent_ids.*' => 'exists:tenant.warehouse_categories,id',
             'type' => 'required|in:parent,child'
         ]);
 
@@ -54,9 +54,9 @@ class WarehouseProductController extends Controller
     /**
      * Lấy tất cả sản phẩm kèm danh mục và vị trí
      */
-    public function index()
+    public function index(Request $request)
     {
-        $products = WarehouseProduct::with(['category', 'category.parent', 'locations'])
+        $products = WarehouseProduct::with(['category', 'category.parent', 'locations.location'])
             ->orderBy('name')
             ->get();
 
@@ -70,10 +70,10 @@ class WarehouseProductController extends Controller
     {
         $validated = $request->validate([
             'name'                  => 'required|string|max:255',
-            'category_id'           => 'nullable|exists:warehouse_categories,id',
+            'category_id'           => 'nullable|exists:tenant.warehouse_categories,id',
             'new_images.*'          => 'image|max:4096',
             'new_location_images.*' => 'image|max:4096',
-            'locations'             => 'nullable|string', // JSON string
+            'locations'             => 'nullable',
         ]);
 
         $imagePaths = [];
@@ -95,27 +95,27 @@ class WarehouseProductController extends Controller
         $product = WarehouseProduct::create([
             'name'            => $validated['name'],
             'category_id'     => $validated['category_id'] ?? null,
-            'zone'            => '',
-            'shelf'           => '',
-            'compartment'     => 0,
             'images'          => $imagePaths,
             'location_images' => $locationImagePaths,
+            // Legacy columns (can be null now)
+            'zone' => '', 'shelf' => '', 'compartment' => 0,
         ]);
 
         // Lưu các vị trí
         $locations = json_decode($request->input('locations', '[]'), true);
         if (is_array($locations)) {
             foreach ($locations as $loc) {
-                WarehouseProductLocation::create([
-                    'product_id'  => $product->id,
-                    'zone'        => $loc['zone'] ?? '',
-                    'shelf'       => $loc['shelf'] ?? '',
-                    'compartment' => $loc['compartment'] ?? 0,
-                ]);
+                $locId = is_array($loc) ? ($loc['id'] ?? $loc['location_id'] ?? null) : $loc;
+                if ($locId) {
+                    WarehouseProductLocation::create([
+                        'product_id'  => $product->id,
+                        'location_id' => $locId,
+                    ]);
+                }
             }
         }
 
-        $product->load(['category', 'category.parent', 'locations']);
+        $product->load(['category', 'category.parent', 'locations.location']);
         return response()->json($product, 201);
     }
 
@@ -128,12 +128,12 @@ class WarehouseProductController extends Controller
 
         $validated = $request->validate([
             'name'                     => 'required|string|max:255',
-            'category_id'              => 'nullable|exists:warehouse_categories,id',
+            'category_id'              => 'nullable|exists:tenant.warehouse_categories,id',
             'existing_images'          => 'nullable|array',
             'new_images.*'             => 'image|max:4096',
             'existing_location_images' => 'nullable|array',
             'new_location_images.*'    => 'image|max:4096',
-            'locations'                => 'nullable|string', // JSON string
+            'locations'                => 'nullable',
         ]);
 
         $imagePaths = $request->input('existing_images', []);
@@ -165,16 +165,17 @@ class WarehouseProductController extends Controller
         $locations = json_decode($request->input('locations', '[]'), true);
         if (is_array($locations)) {
             foreach ($locations as $loc) {
-                WarehouseProductLocation::create([
-                    'product_id'  => $product->id,
-                    'zone'        => $loc['zone'] ?? '',
-                    'shelf'       => $loc['shelf'] ?? '',
-                    'compartment' => $loc['compartment'] ?? 0,
-                ]);
+                $locId = is_array($loc) ? ($loc['id'] ?? $loc['location_id'] ?? null) : $loc;
+                if ($locId) {
+                    WarehouseProductLocation::create([
+                        'product_id'  => $product->id,
+                        'location_id' => $locId,
+                    ]);
+                }
             }
         }
 
-        $product->load(['category', 'category.parent', 'locations']);
+        $product->load(['category', 'category.parent', 'locations.location']);
         return response()->json($product);
     }
 

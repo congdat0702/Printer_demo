@@ -32,10 +32,12 @@ class HandleInertiaRequests extends Middleware
 
 public function share(Request $request): array
 {
+    $user = $request->user();
     return array_merge(parent::share($request), [
         'auth' => [
-            'user' => fn () => $request->user(),
+            'user' => $user ? $user->load('currentWarehouse') : null,
         ],
+        'warehouses' => fn () => $user ? \App\Models\Warehouse::all() : [],
         'flash' => [
             'success' => fn () => $request->session()->get('success'),
             'error' => fn () => $request->session()->get('error'),
