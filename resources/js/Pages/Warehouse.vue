@@ -63,7 +63,16 @@
               <div class="wh-row-info">
                 <!-- Phần chữ: Tên + địa chỉ -->
                 <div class="wh-info-text">
-                  <div class="wh-row-name">{{ p.name }}</div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="wh-row-name">{{ p.name }}</span>
+                    <!-- Nhãn phân loại sản phẩm -->
+                    <span v-if="p.type === 'material'" class="px-2 py-0.5 text-[10px] font-bold rounded bg-sky-50 text-sky-700 border border-sky-200">Nguyên vật liệu</span>
+                    <span v-else-if="p.type === 'semi_finished'" class="px-2 py-0.5 text-[10px] font-bold rounded bg-amber-50 text-amber-700 border border-amber-200">Bán thành phẩm</span>
+                    <span v-else-if="p.type === 'finished'" class="px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Thành phẩm</span>
+                    
+                    <!-- Nhãn số lượng tồn kho -->
+                    <span class="px-2 py-0.5 text-[10px] font-extrabold rounded bg-slate-100 text-slate-700 border border-slate-200">Tồn: {{ formatQty(p.quantity) }}</span>
+                  </div>
                   <div class="wh-row-locs">
                     <p v-if="!p.locations||!p.locations.length" class="wh-no-loc">Chưa có vị trí</p>
                     <div v-for="(loc,i) in p.locations" :key="loc.id" class="wh-loc-item mb-2">
@@ -125,9 +134,23 @@
       <div class="p-6 bg-white">
         <h2 class="text-xl font-black mb-5 text-slate-800">{{ editingProduct?'Sửa sản phẩm':'Thêm sản phẩm mới' }}</h2>
         <div class="space-y-5">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="wh-lbl">Tên sản phẩm</label>
+              <input v-model="form.name" type="text" class="wh-input w-full" placeholder="Nhập tên sản phẩm" />
+            </div>
+            <div>
+              <label class="wh-lbl">Loại sản phẩm</label>
+              <select v-model="form.type" class="wh-input w-full">
+                <option value="material">Nguyên vật liệu</option>
+                <option value="semi_finished">Bán thành phẩm</option>
+                <option value="finished">Thành phẩm</option>
+              </select>
+            </div>
+          </div>
           <div>
-            <label class="wh-lbl">Tên sản phẩm</label>
-            <input v-model="form.name" type="text" class="wh-input w-full" placeholder="Nhập tên sản phẩm" />
+            <label class="wh-lbl">Tồn kho hiện tại</label>
+            <input v-model.number="form.quantity" type="number" step="0.01" min="0" class="wh-input w-full" placeholder="Nhập số lượng" />
           </div>
           <div>
             <div class="flex justify-between items-center mb-2">
@@ -410,7 +433,7 @@ export default {
     // Product CRUD Modal
     openAddModal() {
       this.editingProduct = null;
-      this.form = { name: '', locations: [], existingImages: [], existingLocImgs: [] };
+      this.form = { name: '', type: 'material', quantity: 0, locations: [], existingImages: [], existingLocImgs: [] };
       this.newImages = []; this.newPreviews = [];
       this.newLocImgs = []; this.locImgPreviews = [];
       this.showModal = true;
@@ -419,6 +442,8 @@ export default {
       this.editingProduct = p;
       this.form = {
         name: p.name,
+        type: p.type || 'material',
+        quantity: p.quantity || 0,
         locations: (p.locations || []).map(l => ({ id: l.location_id })),
         existingImages: p.images ? [...p.images] : [],
         existingLocImgs: p.location_images ? [...p.location_images] : [],
@@ -440,6 +465,8 @@ export default {
       try {
         const fd = new FormData();
         fd.append('name', this.form.name);
+        fd.append('type', this.form.type);
+        fd.append('quantity', this.form.quantity || 0);
         fd.append('locations', JSON.stringify(this.form.locations.filter(l => l.id)));
         this.form.existingImages.forEach(img => fd.append('existing_images[]', img));
         this.newImages.forEach(f => fd.append('new_images[]', f));
@@ -541,6 +568,7 @@ export default {
     openImgViewer(p) { if (!p.images||!p.images.length) return; this.viewProd=p; this.viewImg=p.images[0]; this.viewType='product'; this.showViewer=true; },
     openLocImgViewer(p) { if (!p.location_images||!p.location_images.length) return; this.viewProd=p; this.viewImg=p.location_images[0]; this.viewType='location'; this.showViewer=true; },
     closeViewer() { this.showViewer=false; this.viewProd=null; this.viewImg=null; this.viewType='product'; },
+    formatQty(val) { return Number(val) % 1 === 0 ? Number(val) : Number(val).toFixed(2); },
   }
 };
 </script>

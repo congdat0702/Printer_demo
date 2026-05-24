@@ -56,7 +56,8 @@ class WarehouseProductController extends Controller
      */
     public function index(Request $request)
     {
-        $products = WarehouseProduct::with(['category', 'category.parent', 'locations.location'])
+        $products = WarehouseProduct::where('is_bom_only', false)
+            ->with(['category', 'category.parent', 'locations.location'])
             ->orderBy('name')
             ->get();
 
@@ -70,7 +71,10 @@ class WarehouseProductController extends Controller
     {
         $validated = $request->validate([
             'name'                  => 'required|string|max:255',
+            'code'                  => 'nullable|string|max:100',
             'category_id'           => 'nullable|exists:tenant.warehouse_categories,id',
+            'type'                  => 'required|string|in:material,semi_finished,finished',
+            'quantity'              => 'nullable|numeric|min:0',
             'new_images.*'          => 'image|max:4096',
             'new_location_images.*' => 'image|max:4096',
             'locations'             => 'nullable',
@@ -94,7 +98,10 @@ class WarehouseProductController extends Controller
 
         $product = WarehouseProduct::create([
             'name'            => $validated['name'],
+            'code'            => $validated['code'] ?? null,
             'category_id'     => $validated['category_id'] ?? null,
+            'type'            => $validated['type'] ?? 'material',
+            'quantity'        => $validated['quantity'] ?? 0.00,
             'images'          => $imagePaths,
             'location_images' => $locationImagePaths,
             // Legacy columns (can be null now)
@@ -128,7 +135,10 @@ class WarehouseProductController extends Controller
 
         $validated = $request->validate([
             'name'                     => 'required|string|max:255',
+            'code'                     => 'nullable|string|max:100',
             'category_id'              => 'nullable|exists:tenant.warehouse_categories,id',
+            'type'                     => 'required|string|in:material,semi_finished,finished',
+            'quantity'                 => 'nullable|numeric|min:0',
             'existing_images'          => 'nullable|array',
             'new_images.*'             => 'image|max:4096',
             'existing_location_images' => 'nullable|array',
@@ -155,7 +165,10 @@ class WarehouseProductController extends Controller
 
         $product->update([
             'name'            => $validated['name'],
+            'code'            => $validated['code'] ?? null,
             'category_id'     => $validated['category_id'] ?? null,
+            'type'            => $validated['type'] ?? 'material',
+            'quantity'        => $validated['quantity'] ?? 0.00,
             'images'          => $imagePaths,
             'location_images' => $locationImagePaths,
         ]);

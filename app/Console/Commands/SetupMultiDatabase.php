@@ -61,6 +61,13 @@ class SetupMultiDatabase extends Command
                 '--force' => true,
             ]);
             $this->info(Artisan::output());
+
+            $this->info("Seeding data for {$name}...");
+            Artisan::call('db:seed', [
+                '--class' => 'WarehouseSeeder',
+                '--force' => true,
+            ]);
+            $this->info(Artisan::output());
         }
 
         $this->info('Multi-database setup completed successfully!');

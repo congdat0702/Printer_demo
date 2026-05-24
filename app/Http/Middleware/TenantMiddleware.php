@@ -13,13 +13,25 @@ class TenantMiddleware
     {
         $user = $request->user();
 
-        if ($user && $user->current_warehouse_id) {
-            $warehouse = $user->currentWarehouse;
-            if ($warehouse) {
-                $dbName = 'printer_wh_' . $warehouse->id;
-                Config::set('database.connections.tenant.database', $dbName);
-                DB::purge('tenant');
-                DB::reconnect('tenant');
+        if ($user) {
+            if (!$user->current_warehouse_id) {
+                $firstWh = \App\Models\Warehouse::first();
+                if ($firstWh) {
+                    $user->current_warehouse_id = $firstWh->id;
+                    $user->save();
+                    // Reload relation
+                    $user->load('currentWarehouse');
+                }
+            }
+
+            if ($user->current_warehouse_id) {
+                $warehouse = $user->currentWarehouse;
+                if ($warehouse) {
+                    $dbName = 'printer_wh_' . $warehouse->id;
+                    Config::set('database.connections.tenant.database', $dbName);
+                    DB::purge('tenant');
+                    DB::reconnect('tenant');
+                }
             }
         }
 
